@@ -1,0 +1,34 @@
+from pypdf import PdfReader
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent   # loader.py -> src -> proje kökü
+
+def load_pdf(path: str) -> list[dict]:
+    """Her sayfa için {"page": 1, "text": "..."} döndürür."""
+    reader = PdfReader(path)              # PDF dosyasını açar
+    pages = []
+    for i, page in enumerate(reader.pages, start=1):   # sayfa numaraları 1'den başlasın
+        text = page.extract_text() or ""  # metin yoksa (ör. resimli sayfa) boş string
+        pages.append({"page": i, "text": text})
+    return pages
+
+
+def chunk_text(text: str, size: int = 500, overlap: int = 100) -> list[str]:
+    """Metni örtüşmeli parçalara böler."""
+    if overlap >= size:                   # düşünme sorusunun cevabı: aksi halde adım <= 0 olur
+        raise ValueError("overlap, size'dan küçük olmalı")
+    step = size - overlap                 # her parça bir öncekinden bu kadar ileride başlar
+    chunks = []
+    for start in range(0, len(text), step):
+        chunk = text[start:start + size]
+        if chunk.strip():                 # sadece boşluktan oluşan parçaları atla
+            chunks.append(chunk)
+    return chunks
+
+
+if __name__ == "__main__":
+    pages = load_pdf(str(ROOT / "data" / "Tree2067.pdf"))   # kendi PDF dosyanın adını yaz
+    print(f"Toplam sayfa: {len(pages)}")
+    first_chunks = chunk_text(pages[0]["text"])
+    print(f"İlk sayfadaki parça sayısı: {len(first_chunks)}")
+    print("İlk parça:\n", first_chunks[0] if first_chunks else "(boş)")
