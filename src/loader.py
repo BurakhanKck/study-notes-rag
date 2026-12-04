@@ -21,13 +21,13 @@ def chunk_text(text: str, size: int = 500, overlap: int = 100) -> list[str]:
     chunks = []
     for start in range(0, len(text), step):
         chunk = text[start:start + size]
-        if chunk.strip():                 # sadece boşluktan oluşan parçaları atla
+        if len(chunk.strip()) > 50:  # çok kısa (başlık gibi) parçaları atla
             chunks.append(chunk)
     return chunks
 
 
 if __name__ == "__main__":
-    pages = load_pdf(str(ROOT / "data" / "Tree2067.pdf"))   # kendi PDF dosyanın adını yaz
+    pages = load_pdf(str(ROOT / "data" / "Relation.pdf"))   # kendi PDF dosyanın adını yaz
     print(f"Toplam sayfa: {len(pages)}")
     first_chunks = chunk_text(pages[0]["text"])
     print(f"İlk sayfadaki parça sayısı: {len(first_chunks)}")

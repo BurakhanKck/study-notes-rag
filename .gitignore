@@ -224,3 +224,4 @@ __marimo__/
 .env
 data/
 .idea/
+chroma_db/
