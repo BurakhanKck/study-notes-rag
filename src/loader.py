@@ -2,13 +2,15 @@ from pypdf import PdfReader
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent   # loader.py -> src -> proje kökü
-
+"""
+Bu src dosyası : PDFi okuyo ve yapay zekanın anlayabileceği parçalara ayırıyor.
+"""
 def load_pdf(path: str) -> list[dict]:
     """Her sayfa için {"page": 1, "text": "..."} döndürür."""
     reader = PdfReader(path)              # PDF dosyasını açar
     pages = []
     for i, page in enumerate(reader.pages, start=1):   # sayfa numaraları 1'den başlasın
-        text = page.extract_text() or ""  # metin yoksa (ör. resimli sayfa) boş string
+        text = clean_text(page.extract_text()) or ""  # metin yoksa (ör. resimli sayfa) boş string
         pages.append({"page": i, "text": text})
     return pages
 
@@ -25,9 +27,15 @@ def chunk_text(text: str, size: int = 500, overlap: int = 100) -> list[str]:
             chunks.append(chunk)
     return chunks
 
+def clean_text(text: str | None) -> str:
+    """PDF'ten gelen metni modelin işleyebileceği hale getirir."""
+    if not text:
+        return ""
+    text = text.replace("\x00", "")
+    return text.encode("utf-8", errors="ignore").decode("utf-8")
 
 if __name__ == "__main__":
-    pages = load_pdf(str(ROOT / "data" / "Relation.pdf"))   # kendi PDF dosyanın adını yaz
+    pages = load_pdf(str(ROOT / "data" / "Tree2067.pdf"))   # kendi PDF dosyanın adını yaz
     print(f"Toplam sayfa: {len(pages)}")
     first_chunks = chunk_text(pages[0]["text"])
     print(f"İlk sayfadaki parça sayısı: {len(first_chunks)}")

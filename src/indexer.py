@@ -6,13 +6,19 @@ from sentence_transformers import SentenceTransformer
 from loader import load_pdf, chunk_text
 
 ROOT = Path(__file__).resolve().parent.parent
+"""
+indexer.py src dosyası Anlama ve Aramayı Sağlar(Metni 384 sayıya çeviren Yapay Zeka).
+"""
 
 # Model ve veritabanı bir kere yüklenir, tüm fonksiyonlar bunları kullanır
 model = SentenceTransformer("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
 client = chromadb.PersistentClient(path=str(ROOT / "chroma_db"))
 collection = client.get_or_create_collection("notes", metadata={"hnsw:space": "cosine"})
 
-
+"""
+Rag'ın hazırlık aşaması: oku,parçala,vektöre çevir,kaydet.
+Her parçaya bir kimlik ve bir sayfa numarası ata.
+"""
 def build_index(pdf_path: Path) -> None:
     """PDF'i oku, sayfaları parçala, embedding'e çevir, Chroma'ya kaydet."""
     ids, texts, metas = [], [], []
@@ -29,6 +35,12 @@ def build_index(pdf_path: Path) -> None:
     print(f"{len(texts)} parça kaydedildi.")
 
 
+"""
+Search fonksiyonu soruyu da vektöre çeviriyor ve 
+veritabanında ona en yakın olan k parçayı buluyor
+score = 1 - distance
+sonuç 1'e ne kadar yakınsa sonuç o kadar doğrudur. 
+"""
 def search(query: str, k: int = 5) -> list[dict]:
     """Soruya en yakın k parçayı {"text", "page", "score"} olarak döndür."""
     q_emb = model.encode([query]).tolist()               # soruyu da vektöre çevir
@@ -40,6 +52,6 @@ def search(query: str, k: int = 5) -> list[dict]:
 
 
 if __name__ == "__main__":
-    build_index(ROOT / "data" / "Relation.pdf")
-    for r in search("What does 'reflexive' mean in Relations? ?"):
+    build_index(ROOT / "data" / "Tree2067.pdf")
+    for r in search("How much ist the iphone18 pro max"):
         print(f"Sayfa {r['page']} | skor {r['score']:.2f}\n{r['text'][:200]}\n---")
