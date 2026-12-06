@@ -15,6 +15,8 @@ MODEL = "gemini-3.5-flash-lite"
 PROMPT_TEMPLATE = """Sen bir ders asistanısın. Soruyu SADECE aşağıdaki ders notu parçalarını kullanarak cevapla.
 Cevap parçalarda yoksa "Bu bilgi notlarda yok." de, kesinlikle uydurma.
 Cevabı sorunun dilinde ver ve kullandığın bilgilerin sayfasını [Sayfa X] şeklinde belirt.
+Cevabı Sorunun yazıldığı dilde ver. (soru ingilizceyse inglizce cevap ver, soru Türkçeyse türkçe cevap ver)
+Cevabı önce kısa bir tanım halinde ve sonrasında maddeler halinde ver.
 
 Ders notu parçaları:
 {context}
@@ -27,11 +29,13 @@ def build_context(chunks: list[dict]) -> str:
     return "\n\n".join(f"[Sayfa {c['page']}]\n{c['text']}" for c in chunks)
 
 
-def ask(question: str, k: int = 4) -> tuple[str, list[dict]]:
+def ask(question: str, k: int = 6) -> tuple[str, list[dict]]:
     chunks = search(question, k=k)                    # R: ilgili parçaları bul
     prompt = PROMPT_TEMPLATE.format(                  # A: parçaları soruya ekle
         context=build_context(chunks), question=question
     )
+
+
     response = client.models.generate_content(        # G: cevabı üret
         model=MODEL, contents=prompt
     )

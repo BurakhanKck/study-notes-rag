@@ -24,9 +24,9 @@ def build_index(pdf_path: Path) -> None:
     ids, texts, metas = [], [], []
     for page in load_pdf(str(pdf_path)):                 # 1) her sayfayı dolaş
         for i, chunk in enumerate(chunk_text(page["text"])):   # 2) sayfayı parçala
-            ids.append(f"p{page['page']}-c{i}")          # benzersiz kimlik: p12-c0
+            ids.append(f"{pdf_path.stem}-p{page['page']}-c{i}")          # benzersiz kimlik: p12-c0
             texts.append(chunk)
-            metas.append({"page": page["page"]})         # kaynak için sayfa no
+            metas.append({"page": page["page"], "source": pdf_path.name})        # kaynak için sayfa no
     print("Parça sayısı:", len(texts))
     print("Tipler:", {type(t).__name__ for t in texts})
     embeddings = model.encode(texts).tolist()            # 3) hepsini vektöre çevir
@@ -47,11 +47,11 @@ def search(query: str, k: int = 5) -> list[dict]:
     res = collection.query(query_embeddings=q_emb, n_results=k)
     results = []
     for text, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
-        results.append({"text": text, "page": meta["page"], "score": 1 - dist})
+        results.append({"text": text, "page": meta["page"], "source": meta["source"], "score": 1 - dist})
     return results
 
 
 if __name__ == "__main__":
     build_index(ROOT / "data" / "Tree2067.pdf")
-    for r in search("How much ist the iphone18 pro max"):
+    for r in search("Binary Search nedir"):
         print(f"Sayfa {r['page']} | skor {r['score']:.2f}\n{r['text'][:200]}\n---")
