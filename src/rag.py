@@ -29,7 +29,7 @@ def build_context(chunks: list[dict]) -> str:
     return "\n\n".join(f"[Sayfa {c['page']}]\n{c['text']}" for c in chunks)
 
 
-def ask(question: str, k: int = 6) -> tuple[str, list[dict]]:
+def ask(question: str, k: int = 1) -> tuple[str, list[dict]]:
     chunks = search(question, k=k)                    # R: ilgili parçaları bul
     prompt = PROMPT_TEMPLATE.format(                  # A: parçaları soruya ekle
         context=build_context(chunks), question=question

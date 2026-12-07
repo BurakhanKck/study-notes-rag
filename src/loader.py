@@ -1,12 +1,13 @@
 from pypdf import PdfReader
 from pathlib import Path
+from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parent.parent   # loader.py -> src -> proje kökü
 """
 Bu src dosyası : PDFi okuyo ve yapay zekanın anlayabileceği parçalara ayırıyor.
 """
 def load_pdf(path: str) -> list[dict]:
-    """Her sayfa için {"page": 1, "text": "..."} döndürür."""
+    """PDF'i yüklüyoruz. Text'e çeviriyor"""
     reader = PdfReader(path)              # PDF dosyasını açar
     pages = []
     for i, page in enumerate(reader.pages, start=1):   # sayfa numaraları 1'den başlasın
@@ -14,6 +15,20 @@ def load_pdf(path: str) -> list[dict]:
         pages.append({"page": i, "text": text})
     return pages
 
+def load_pptx(path: str) -> list[dict]:
+    """Pptx yüklüyoruz. Text kısmını anlayabilecek hale çeviriyoruz"""
+    pages = []
+    for no, slide in enumerate(Presentation(path).slides, start=1):
+        parts = []
+        for shape in slide.shapes:
+            if shape.has_text_frame:
+                parts.append(shape.text_frame.text)
+        if slide.has_notes_slide:   # konuşmacı notları da değerli bilgi
+            parts.append(slide.notes_slide.notes_text_frame.text)
+        text = clean_text("\n".join(parts))
+        if text.strip():
+            pages.append({"page": no, "text": text})
+    return pages
 
 def chunk_text(text: str, size: int = 500, overlap: int = 100) -> list[str]:
     """Metni örtüşmeli parçalara böler."""

@@ -3,7 +3,7 @@ from pathlib import Path
 import chromadb
 from sentence_transformers import SentenceTransformer
 
-from loader import load_pdf, chunk_text
+from loader import load_pdf,load_pptx,chunk_text
 
 ROOT = Path(__file__).resolve().parent.parent
 """
@@ -22,7 +22,8 @@ Her parçaya bir kimlik ve bir sayfa numarası ata.
 def build_index(pdf_path: Path) -> None:
     """PDF'i oku, sayfaları parçala, embedding'e çevir, Chroma'ya kaydet."""
     ids, texts, metas = [], [], []
-    for page in load_pdf(str(pdf_path)):                 # 1) her sayfayı dolaş
+    loader = load_pptx if pdf_path.suffix.lower() == ".pptx" else load_pdf
+    for page in loader(str(pdf_path)):                 # 1) her sayfayı dolaş
         for i, chunk in enumerate(chunk_text(page["text"])):   # 2) sayfayı parçala
             ids.append(f"{pdf_path.stem}-p{page['page']}-c{i}")          # benzersiz kimlik: p12-c0
             texts.append(chunk)
