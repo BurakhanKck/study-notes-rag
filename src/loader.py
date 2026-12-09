@@ -38,7 +38,7 @@ def chunk_text(text: str, size: int = 500, overlap: int = 100) -> list[str]:
     chunks = []
     for start in range(0, len(text), step):
         chunk = text[start:start + size]
-        if len(chunk.strip()) > 150:  # çok kısa (başlık gibi) parçaları atla
+        if len(chunk.strip()) > 100:  # çok kısa (başlık gibi) parçaları atla
             chunks.append(chunk)
     return chunks
 
